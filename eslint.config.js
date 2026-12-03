@@ -1,14 +1,14 @@
-import js from '@eslint/js';
-import globals from 'globals';
-import reactHooks from 'eslint-plugin-react-hooks';
+import js from "@eslint/js";
+import globals from "globals";
+import reactHooks from "eslint-plugin-react-hooks";
 
 export default [
   {
-    ignores: ['dist/**', 'data/**', 'node_modules/**', 'package-lock.json'],
+    ignores: ["dist/**", "data/**", "node_modules/**", "package-lock.json"],
   },
   js.configs.recommended,
   {
-    files: ['src/**/*.{js,jsx}', 'vite.config.js'],
+    files: ["src/**/*.{js,jsx}", "vite.config.js"],
     languageOptions: {
       globals: globals.browser,
       parserOptions: {
@@ -16,19 +16,19 @@ export default [
       },
     },
     plugins: {
-      'react-hooks': reactHooks,
+      "react-hooks": reactHooks,
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
     },
   },
   {
-    files: ['server/**/*.js'],
+    files: ["server/**/*.js"],
     languageOptions: {
       globals: globals.node,
     },
     rules: {
-      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
   },
 ];
