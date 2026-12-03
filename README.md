@@ -1,5 +1,16 @@
 # LocalLoop — offline-first social media demo
 
+LocalLoop includes email/password accounts, searchable profiles, following, comments, and one-to-one messaging. Posts are still saved to IndexedDB first and sync when the signed-in user is online. Messages are stored in Neon and refreshed every 2.5 seconds while a conversation is open.
+
+## Local setup
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL` to the Neon connection string.
+2. Generate a private `BETTER_AUTH_SECRET` (at least 32 characters). Set `BETTER_AUTH_URL=http://localhost:3000`.
+3. Run `npm install`, then `npm run server` in one terminal and `npm run dev` in another.
+4. Open the Vite URL and create an account. Better Auth and LocalLoop tables are created on first use.
+
+For Vercel, set `DATABASE_URL`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL` in project environment variables. Do not commit `.env`.
+
 A minimal X-style text feed with React, Dexie/IndexedDB, Express and SQLite. The browser always writes locally first. This is a learning project, not a production social network.
 
 ## Run in VS Code
@@ -13,6 +24,12 @@ npm start
 ```
 
 Open http://localhost:3000. Wait for the service worker to install, then reload once while online. For development with hot reload, run `npm run server` in one terminal and `npm run dev` in another; open the URL Vite prints (typically http://localhost:5173). The development server does not install a service worker. IndexedDB is origin-specific; the two ports have separate local databases.
+
+## Deploy to Vercel
+
+Import the `susheelv0727/LocalLoop` repository as a Vercel project. Connect a Neon Postgres database through the Vercel Marketplace and make its pooled connection string available to the project as `DATABASE_URL` for Production, Preview, and Development. The Vercel API functions create their tables on first use. The existing local SQLite database is only for `npm start`; Vercel uses Postgres and does not import SQLite data automatically.
+
+Vercel serves the Vite build as static assets and runs `api/posts.js` and `api/push.js` as Node.js Functions. The browser still writes to IndexedDB first and syncs the outbox through those API routes when online.
 
 ## Test offline
 
@@ -36,7 +53,8 @@ SELECT COUNT(*) FROM processed_ops;
 - `src/main.jsx`: feed, composer, edit/delete/like, offline simulation and sync status.
 - `src/db.js`: IndexedDB schema, anonymous device ID, transactional local mutations and outbox.
 - `src/sync.js`: push batches (100), retry every five seconds while open, pull snapshots, durable acknowledgement and rejection logging, Web Locks when supported.
-- `server/index.js`: Express API, SQLite transactions and operation-ID deduplication. The server uses BEGIN IMMEDIATE to serialize write transactions.
+- `server/index.js`: local Express API and SQLite transactions for `npm start`.
+- `api/posts.js`, `api/push.js`, `server/vercel-db.js`: Vercel API functions, Neon Postgres transactions and operation-ID deduplication.
 - `sw.template`, `vite.config.js`: generated service worker caches the production application shell; API requests are never cached by it.
 - `data/social.sqlite`: persistent server database, created at startup.
 
