@@ -115,7 +115,7 @@ export default async function handler(req, res) {
       const other = String(req.body?.userId ?? '');
       if (!other || other === user.id) return res.status(400).json({ error: 'Choose another user.' });
       const [low, high] = [user.id, other].sort();
-      const found = await client.query('SELECT id FROM profiles WHERE user_id=$1', [other]);
+      const found = await client.query('SELECT 1 FROM profiles WHERE user_id=$1', [other]);
       if (!found.rowCount) return res.status(404).json({ error: 'User not found.' });
       await client.query('INSERT INTO conversations(id,user_low,user_high) VALUES($1,$2,$3) ON CONFLICT(user_low,user_high) DO NOTHING', [randomUUID(), low, high]);
       const { rows } = await client.query('SELECT id FROM conversations WHERE user_low=$1 AND user_high=$2', [low, high]);
