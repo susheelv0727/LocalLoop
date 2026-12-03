@@ -45,5 +45,5 @@ app.post('/api/push',async(req,res,next)=>{
 const dist=fileURLToPath(new URL('../dist/',import.meta.url));
 app.use(express.static(dist,{setHeaders(res,file){if(file.endsWith('sw.js'))res.setHeader('Cache-Control','no-cache');}}));
 app.get('/',(req,res)=>res.sendFile(path.join(dist,'index.html')));
-app.use((err,req,res,next)=>{console.error(err);res.status(500).json({error:'Server error'});});
+app.use((err,req,res,_next)=>{console.error(err);res.status(500).json({error:'Server error'});});
 app.listen(Number(process.env.PORT||3000),()=>console.log('LocalLoop: http://localhost:'+ (process.env.PORT||3000)));
